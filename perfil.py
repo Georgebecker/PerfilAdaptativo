@@ -32,6 +32,7 @@ import os
 import sys
 from pathlib import Path
 
+import backup
 from perfil_adaptativo import (
     analise,
     aprovacao,
@@ -169,8 +170,16 @@ def _gerar_arquivos(
     referencia pelo caminho. Gerar o texto primeiro deixaria a primeira versão do
     README com imagem quebrada.
     """
+    destino_readme = saida / NOME_DO_README
+
+    # Backup primeiro: a partir daqui a geração sobrescreve gráficos e README.
+    # Se o arquivo ainda não existe (primeira vez), não há o que preservar.
+    copia = backup.fazer(destino_readme, backup.usuario_seguro(perfil.github or perfil.nome))
+    if copia:
+        print(f"backup: README anterior salvo em {copia}")
+
     resultado = gerador.gerar(perfil, saida, offline=offline, template_id=template_id)
-    destino = render.gravar(resultado.texto_completo, saida / NOME_DO_README)
+    destino = render.gravar(resultado.texto_completo, destino_readme)
     analise.salvar_relatorio(resultado.preparacao.relatorio, saida / "relatorio.json")
 
     print(f"README gerado: {destino}")

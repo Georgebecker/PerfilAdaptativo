@@ -3,7 +3,7 @@ Testes do suporte a múltiplos templates visuais.
 
 O que se prova aqui:
 1. o catálogo (`config/templates.yaml`) é a fonte de verdade e é validado;
-2. os três visuais geram README com o MESMO conteúdo;
+2. todos os visuais geram README com o MESMO conteúdo;
 3. pedir um template inexistente dá erro claro com a lista dos válidos;
 4. sem `--template`, o padrão `minimal` é usado e o aviso aparece no log;
 5. as atribuições de terceiros existem e não prometem licença que não foi
@@ -23,14 +23,14 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 import generate  # noqa: E402
 import perfil  # noqa: E402
-from perfil_adaptativo import modelo, templates_visuais  # noqa: E402
+from perfil_adaptativo import modelo, render, templates_visuais  # noqa: E402
 
 RAIZ = Path(__file__).resolve().parents[1]
 PERFIL_EXEMPLO = RAIZ / "examples" / "perfil.exemplo.yaml"
-IDS = ["minimal", "dark-terminal", "animated"]
+IDS = ["minimal", "dark-terminal", "animated", "cards", "compact", "badges"]
 
 
-def test_catalogo_registra_os_tres_templates():
+def test_catalogo_registra_todos_os_templates():
     """O catálogo existe, é lido e aponta para arquivos que existem de verdade."""
     catalogo = templates_visuais.carregar_catalogo()
 
@@ -69,6 +69,84 @@ def test_catalogo_nao_carrega_arquivo_fora_de_templates(tmp_path, monkeypatch):
         templates_visuais.obter("invasor")
 
     assert "fora de templates" in str(erro.value)
+
+
+def test_badges_conhecidas_apontam_para_icone_publico():
+    """Tecnologia conhecida usa cor e logo; desconhecida ainda ganha selo estável."""
+    python = render.badges_da_stack(["Python"])[0]
+    assert "3776AB" in python["url"]
+    assert "logo=python" in python["url"]
+
+    inventada = render.badges_da_stack(["Planilha Mágica"])[0]
+    assert "logo=" not in inventada["url"]
+    assert "flat-square" in inventada["url"]
+    # A cor da tecnologia desconhecida não muda entre gerações.
+    assert inventada["url"] == render.badges_da_stack(["Planilha Mágica"])[0]["url"]
+
+
+def test_escudos_sociais_reconhecem_dominio_e_maskaram_contato():
+    """O domínio decide o selo; e-mail e telefone viram convite clicável."""
+    links = [
+        {"rotulo": "LinkedIn", "url": "https://www.linkedin.com/in/ana-exemplo"},
+        {"rotulo": "Instagram", "url": "https://instagram.com/ana-exemplo"},
+        {"rotulo": "Fulana", "url": "https://www.linkedin.com/in/ana-exemplo"},
+        {"rotulo": "contato@ana-exemplo.example.com", "url": "mailto:contato@ana-exemplo.example.com"},
+        {"rotulo": "WhatsApp", "url": "tel:+5548999999999"},
+        {"rotulo": "Blog", "url": "https://ana-exemplo.example.com/blog"},
+    ]
+
+    escudos = render.escudos_dos_links(links, "ana-exemplo", "https://ana-exemplo.example.com")
+    rotulos = [escudo["rotulo"] for escudo in escudos]
+
+    assert rotulos[0] == "GitHub"
+    assert rotulos[1] == "LinkedIn"
+    assert rotulos.count("LinkedIn") == 1, "o mesmo perfil não pode gerar dois selos"
+    assert "Instagram" in rotulos
+    assert rotulos[-1] == "Site"
+
+    linkedin = escudos[1]
+    assert linkedin["href"] == "https://www.linkedin.com/in/ana-exemplo"
+    # A cor é a da marca; o ícone só entra quando o Simple Icons ainda publica
+    # aquele logo (várias marcas pediram remoção e o selo continua correto).
+    assert "0A66C2" in linkedin["url"]
+
+    email = next(escudo for escudo in escudos if escudo["rotulo"] == "E-mail")
+    assert email["href"].startswith("mailto:")
+    assert "contato@" not in email["url"]
+    assert "clique_para_escrever" in email["url"]
+
+    telefone = next(escudo for escudo in escudos if escudo["rotulo"] == "Telefone")
+    assert telefone["href"] == "tel:+5548999999999"
+    assert "9999" not in telefone["url"]
+
+
+def test_escudos_respeitam_o_limite():
+    """Perfil com muitos links não vira parede de selos."""
+    links = [{"rotulo": f"Link {indice}", "url": f"https://exemplo{indice}.example.com"} for indice in range(20)]
+
+    assert len(render.escudos_dos_links(links, "ana-exemplo")) == render.LIMITE_ESCUDOS
+
+
+def test_visuais_com_selos_mostram_rede_e_contato(tmp_path):
+    """Os visuais que usam selos imprimem a marca do link, não só a lista de URLs."""
+    for template_id in ("animated", "dark-terminal", "cards", "compact", "badges"):
+        pasta = tmp_path / template_id
+        assert perfil.main(
+            [
+                "gerar",
+                "--perfil",
+                str(PERFIL_EXEMPLO),
+                "--saida",
+                str(pasta),
+                "--template",
+                template_id,
+                "--offline",
+            ]
+        ) == 0
+
+        texto = (pasta / "README.md").read_text(encoding="utf-8")
+        assert "img.shields.io/badge/LinkedIn" in texto, template_id
+        assert 'alt="GitHub"' in texto or "[![GitHub]" in texto, template_id
 
 
 def test_menu_escolhe_pelo_numero(monkeypatch, capsys):
@@ -110,9 +188,9 @@ def test_perfil_gerar_com_cada_template(tmp_path, template_id):
     assert "Tecnologias por número de projetos" in texto
     assert (tmp_path / "graficos" / "tecnologias.svg").exists()
 
-    # Só os visuais "de impacto" ganham banner; o minimal é sóbrio por definição.
+    # Só os visuais "de impacto" ganham banner; os demais são sóbrios.
     banner = tmp_path / "graficos" / "banner.svg"
-    assert banner.exists() is (template_id != "minimal")
+    assert banner.exists() is (template_id in ("dark-terminal", "animated"))
 
 
 @pytest.mark.parametrize("template_id", IDS)
@@ -181,15 +259,26 @@ def test_templates_recebem_o_mesmo_conteudo(tmp_path):
         assert "não verificado" not in texto, f"marcador sobrou no template {template_id}"
 
 
-def test_notices_tem_as_tres_atribuicoes_e_nao_inventa_licenca():
-    """O arquivo de licenças cita as três fontes e é honesto sobre a terceira."""
+def test_notices_citam_todas_as_referencias_e_nao_inventam_licenca():
+    """O arquivo de licenças cita as seis referências e é honesto sobre a terceira."""
     texto = (RAIZ / "THIRD_PARTY_NOTICES.md").read_text(encoding="utf-8")
 
-    assert "DMS-ranil/Profile-Templetes" in texto
-    assert "morgan-mordata/morgan-mordata" in texto
-    assert "Jenesyx/pretty-github" in texto
+    for referencia in (
+        "DMS-ranil/Profile-Templetes",
+        "morgan-mordata/morgan-mordata",
+        "Jenesyx/pretty-github",
+        "abhisheknaiidu/awesome-github-profile-readme",
+        "rahuldkjain/github-profile-readme-generator",
+        "Ileriayo/markdown-badges",
+        "badges/shields",
+        "simple-icons/simple-icons",
+    ):
+        assert referencia in texto, referencia
+
     assert "MIT" in texto
-    # A terceira referência não declara licença reconhecível: o arquivo assume isso.
+    assert "CC0-1.0" in texto
+    assert "Apache-2.0" in texto
+    # A referência sem licença detectável é assumida como tal, não "corrigida".
     assert "NOASSERTION" in texto
     assert "nenhum arquivo" in texto.lower()
 

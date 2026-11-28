@@ -73,6 +73,7 @@ Neste projeto, `iniciar` entrevista e `importar` traz os dados públicos do GitH
 {% endif %}
 {% include "parciais/estatisticas.md.j2" %}
 {% include "parciais/conquistas.md.j2" %}
+{% include "parciais/certificados.md.j2" %}
 {% if graficos %}
 ## Gráficos
 
@@ -87,10 +88,10 @@ Neste projeto, `iniciar` entrevista e `importar` traz os dados públicos do GitH
 
 - GitHub: <https://github.com/{{ github }}>
 {% if site %}
-- Site: <{{ site }}>
+- Site: [www]({{ site }})
 {% endif %}
 {% for link in links %}
-- {{ link.rotulo }}: <{{ link.url }}>
+- {{ link.rotulo }}: [{{ link.texto }}]({{ link.url }})
 {% endfor %}
 {% if not modo_perfil %}
 

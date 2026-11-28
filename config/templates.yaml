@@ -35,3 +35,24 @@ templates:
     path: "templates/animated/profile.md.j2"
     license: "MIT"
     inspired_by: "https://github.com/Jenesyx/pretty-github"
+
+  - id: cards
+    name: "Cards"
+    description: "Projetos em cartões de duas colunas, com selos de stack e de perfil no topo."
+    path: "templates/cards/profile.md.j2"
+    license: "MIT"
+    inspired_by: "https://github.com/abhisheknaiidu/awesome-github-profile-readme"
+
+  - id: compact
+    name: "Compact"
+    description: "Uma tela só: todos os projetos numa tabela, com estrela nos destaques."
+    path: "templates/compact/profile.md.j2"
+    license: "MIT"
+    inspired_by: "https://github.com/rahuldkjain/github-profile-readme-generator"
+
+  - id: badges
+    name: "Badges"
+    description: "Vitrine de selos: stack e perfis em destaque, texto logo abaixo."
+    path: "templates/badges/profile.md.j2"
+    license: "MIT"
+    inspired_by: "https://github.com/Ileriayo/markdown-badges (selos via shields.io e Simple Icons)"

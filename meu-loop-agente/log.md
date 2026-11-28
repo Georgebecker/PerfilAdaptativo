@@ -152,3 +152,22 @@
   `perfil.py importar`).
 - **Decisão**: ACEITO
 - **Data/hora**: 2026-11-16T18:35:00Z
+
+## Iteração 7 — seis visuais, selos ampliados e carrossel de certificados
+
+- **Hipótese**: o pacote público fica mais útil sem nenhum dado do dono e com mais
+  escolha visual; certificado novo deve entrar no README sem passo manual.
+- **Arquivos alterados**: `config/templates.yaml` (3 visuais novos; template pessoal
+  fora), `templates/{cards,compact,badges}/profile.md.j2`, `templates/parciais/
+  certificados.md.j2`, `perfil_adaptativo/carrossel.py` (novo), `render.py`
+  (catálogo de selos e escudos clicáveis), `gerador.py`, `.gitignore`, `README.md`,
+  `docs/COMO_USAR.md`, `THIRD_PARTY_NOTICES.md`, `requirements.txt`, testes
+- **Métrica antes**: 3 templates; ~40 tecnologias com badge; carrossel inexistente;
+  108 testes.
+- **Métrica depois**: 6 templates; 130+ tecnologias; carrossel com 25 slides
+  (PDF e imagem do mesmo documento contam uma vez); 122 testes.
+- **Melhoria**: +3 visuais; +90 badges; seção de certificados automática.
+- **Comandos passaram**: Sim (`python -m pytest -q`; `perfil.py gerar` com as 40
+  imagens reais em 13,8 s; SVG validado como XML).
+- **Decisão**: ACEITO
+- **Data/hora**: 2026-11-28T14:55:00Z

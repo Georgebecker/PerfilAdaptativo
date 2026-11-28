@@ -30,6 +30,19 @@ saidas/
 logs/
 *.log
 
+# ---- Backups do README em uso (locais, fora do git) ----
+backups/
+
+# ---- Template pessoal de backup (local, fora do git) ----
+# Serve para guardar um visual próprio antes de escolher um definitivo. Não é
+# parte do produto: quem quiser o seu mantém a cópia só na própria máquina.
+/templates/nome-animado/
+
+# ---- Imagens pessoais de cursos ----
+# A pasta img/ é entrada local (certificados, diplomas). Não pertence a este
+# repositório público: o carrossel pronto vive no repositório do perfil.
+/img/
+
 # ---- IDE / SO ----
 .vscode/
 .idea/

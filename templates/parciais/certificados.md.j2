@@ -1,0 +1,13 @@
+{# Parcial: carrossel com os certificados e diplomas de img/.
+
+   A seção só existe quando o gerador achou imagem e criou o SVG. Pasta vazia
+   não deixa título órfão nem imagem quebrada no README.
+   ========================================================= #}
+{% if carrossel %}
+## Certificados e diplomas
+
+<p align="center">
+  <img src="{{ carrossel }}" alt="Carrossel de certificados e diplomas, com navegação para os lados" width="100%">
+</p>
+
+{% endif %}

@@ -34,6 +34,8 @@ import requests
 import yaml
 from jinja2 import Environment, FileSystemLoader
 
+import backup
+
 # A raiz é calculada a partir do próprio arquivo, não do diretório atual:
 # assim "python generate.py" funciona mesmo se você rodar de outra pasta.
 RAIZ = Path(__file__).resolve().parent
@@ -375,6 +377,14 @@ def main(argv: list[str] | None = None) -> int:
         _avisar(f"sem --template; usando o padrão '{template_id}'")
 
     pasta_saida = Path(argumentos.output).parent
+
+    # Backup antes de qualquer escrita: `gerador.gerar` reescreve os gráficos e o
+    # passo seguinte reescreve o README. Primeira execução não tem o que copiar.
+    usuario = backup.usuario_seguro(perfil.github or perfil.nome)
+    for arquivo_em_uso in (Path(argumentos.output), Path(argumentos.profile_output)):
+        copia = backup.fazer(arquivo_em_uso, usuario)
+        if copia:
+            _avisar(f"backup: {arquivo_em_uso} anterior salvo em {copia}")
 
     try:
         resultado = gerador.gerar(

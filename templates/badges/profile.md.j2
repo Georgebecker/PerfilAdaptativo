@@ -1,0 +1,117 @@
+{# =========================================================
+   Template "Badges" — vitrine de selos: stack e perfis em destaque.
+
+   Desenho original deste projeto (licença MIT). Referência de ideia: os
+   catálogos públicos de badges (shields.io, Simple Icons, markdown-badges).
+   Nenhum arquivo de terceiro foi copiado: os selos são URLs geradas pelo
+   próprio Python a partir do perfil.
+
+   Por que existe: em algumas áreas o selo fala mais rápido que a frase —
+   "Python + SQL + Docker" é lido antes de qualquer parágrafo. Aqui o topo é
+   dedicado a eles; o texto e os projetos vêm logo abaixo, sem sumir.
+
+   Os selos de rede e contato são clicáveis e levam ao seu link (mailto:,
+   telefone, site). Os selos de tecnologia só mostram a stack: inventar um
+   destino para eles seria prometer documentação que ninguém conferiu.
+   ========================================================= #}
+<h1 align="center">{{ nome }}</h1>
+
+{% if bio %}
+<p align="center">{{ bio }}</p>
+
+{% endif %}
+{% if local %}
+<p align="center">📍 {{ local }}</p>
+
+{% endif %}
+{% if badges_fortes %}
+## Selos da stack
+
+<p align="center">
+{% for badge in badges_fortes %}
+  <img src="{{ badge.url }}" alt="{{ badge.rotulo }}">
+{% endfor %}
+</p>
+
+{% endif %}
+{% if escudos %}
+## Perfis e contato
+
+<p align="center">
+{% for escudo in escudos %}
+  <a href="{{ escudo.href }}"><img src="{{ escudo.url }}" alt="{{ escudo.rotulo }}"></a>
+{% endfor %}
+</p>
+
+{% endif %}
+<p align="center"><em>README gerado localmente em {{ gerado_em }} — {{ modo }}</em></p>
+
+{% if not destaques and not outros %}
+## Projetos
+
+<p align="center">Ainda sem projeto cadastrado: o README cresce a cada dado novo do perfil.</p>
+
+{% endif %}
+{% if destaques %}
+## Projetos em destaque
+
+{% for projeto in destaques %}
+### {{ projeto.nome }}
+
+{% if projeto.prova %}
+{{ projeto.prova }}
+
+{% endif %}
+{% if projeto.meta or projeto.link_texto %}
+{{ projeto.meta }}{% if projeto.meta and projeto.link_texto %} — {% endif %}{{ projeto.link_texto }}
+
+{% endif %}
+{% endfor %}
+{% endif %}
+{% if outros %}
+## Outros projetos
+
+{% for projeto in outros %}
+- **{{ projeto.nome }}**{% if projeto.prova %} — {{ projeto.prova }}{% endif %}{% if projeto.link_texto %} ({{ projeto.link_texto }}){% endif %}
+{% endfor %}
+
+{% endif %}
+{% if stack_consolidada %}
+## Stack
+
+{{ stack_consolidada|join(' · ') }}
+
+{% endif %}
+{% include "parciais/estatisticas.md.j2" %}
+{% include "parciais/conquistas.md.j2" %}
+{% include "parciais/certificados.md.j2" %}
+{% if graficos %}
+## Gráficos
+
+{% for grafico in graficos %}
+![{{ grafico.titulo }}]({{ grafico.arquivo }})
+
+*{{ grafico.legenda }}*
+
+{% endfor %}
+{% endif %}
+## Links
+
+- GitHub: <https://github.com/{{ github }}>
+{% if site %}
+- Site: [www]({{ site }})
+{% endif %}
+{% for link in links %}
+- {{ link.rotulo }}: [{{ link.texto }}]({{ link.url }})
+{% endfor %}
+{% if not modo_perfil %}
+
+## Como este README é gerado
+
+Selos, gráficos e texto saem do mesmo perfil local, validado campo por campo.
+Publicação só depois de duas aprovações.
+{% endif %}
+
+---
+
+<p align="center">Gerado localmente por PerfilAdaptativo</p>

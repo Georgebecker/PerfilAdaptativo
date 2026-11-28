@@ -1,0 +1,144 @@
+{# =========================================================
+   Template "Cards" — projetos em cartões lado a lado, como vitrine.
+
+   Desenho original deste projeto (licença MIT). Referência de ideia: as
+   galerias públicas de README de perfil (cartões com nome, prova e link em
+   grade). Nenhum arquivo de terceiro foi copiado.
+
+   Por que tabela HTML: Markdown não tem "cartão". A tabela HTML permite dois
+   cartões por linha e quebra sozinha no celular. Dentro de célula HTML o
+   Markdown não é interpretado pelo GitHub, por isso o link do projeto usa
+   <a href> em vez de [texto](url).
+
+   Regra que vale em todos os visuais: o Python entrega o dado pronto; o
+   template só decide ONDE ele aparece. Seção sem conteúdo não é impressa.
+   ========================================================= #}
+{% if badges %}
+<p align="center">
+{% for badge in badges %}
+  <img src="{{ badge.url }}" alt="{{ badge.rotulo }}">
+{% endfor %}
+</p>
+{% endif %}
+<h1 align="center">{{ nome }}</h1>
+
+{% if bio %}
+<p align="center">{{ bio }}</p>
+
+{% endif %}
+{% if local %}
+<p align="center">📍 {{ local }}</p>
+
+{% endif %}
+{% if escudos %}
+<p align="center">
+{% for escudo in escudos %}
+  <a href="{{ escudo.href }}"><img src="{{ escudo.url }}" alt="{{ escudo.rotulo }}"></a>
+{% endfor %}
+</p>
+{% endif %}
+<p align="center"><em>README gerado localmente em {{ gerado_em }} — {{ modo }}</em></p>
+
+{% if not destaques and not outros %}
+## Projetos
+
+<p align="center">Ainda sem projeto cadastrado: o README cresce a cada dado novo do perfil.</p>
+
+{% endif %}
+{% if destaques %}
+## Projetos em destaque
+
+<table>
+{% for par in destaques|batch(2) %}
+<tr>
+{% for projeto in par %}
+<td width="50%" valign="top">
+<h3>{{ projeto.nome }}</h3>
+{% if projeto.prova %}
+<p>{{ projeto.prova }}</p>
+{% endif %}
+{% if projeto.meta %}
+<p><sub>{{ projeto.meta }}</sub></p>
+{% endif %}
+{% if projeto.link %}
+<p><a href="{{ projeto.link }}">abrir repositório</a></p>
+{% endif %}
+</td>
+{% endfor %}
+{% if par|length == 1 %}
+<td width="50%"></td>
+{% endif %}
+</tr>
+{% endfor %}
+</table>
+
+{% endif %}
+{% if outros %}
+## Outros projetos
+
+<table>
+{% for par in outros|batch(2) %}
+<tr>
+{% for projeto in par %}
+<td width="50%" valign="top">
+<h3>{{ projeto.nome }}</h3>
+{% if projeto.prova %}
+<p>{{ projeto.prova }}</p>
+{% endif %}
+{% if projeto.meta %}
+<p><sub>{{ projeto.meta }}</sub></p>
+{% endif %}
+{% if projeto.link %}
+<p><a href="{{ projeto.link }}">abrir repositório</a></p>
+{% endif %}
+</td>
+{% endfor %}
+{% if par|length == 1 %}
+<td width="50%"></td>
+{% endif %}
+</tr>
+{% endfor %}
+</table>
+
+{% endif %}
+{% if stack_consolidada %}
+## Stack
+
+{% for tecnologia in stack_consolidada %}
+- {{ tecnologia }}
+{% endfor %}
+
+{% endif %}
+{% include "parciais/estatisticas.md.j2" %}
+{% include "parciais/conquistas.md.j2" %}
+{% include "parciais/certificados.md.j2" %}
+{% if graficos %}
+## Gráficos
+
+{% for grafico in graficos %}
+![{{ grafico.titulo }}]({{ grafico.arquivo }})
+
+*{{ grafico.legenda }}*
+
+{% endfor %}
+{% endif %}
+## Links
+
+- GitHub: <https://github.com/{{ github }}>
+{% if site %}
+- Site: [www]({{ site }})
+{% endif %}
+{% for link in links %}
+- {{ link.rotulo }}: [{{ link.texto }}]({{ link.url }})
+{% endfor %}
+{% if not modo_perfil %}
+
+## Como este README é gerado
+
+Dados de um perfil local, validados campo por campo. Os cartões e os gráficos
+saem do mesmo dado; a publicação só acontece depois de duas aprovações.
+{% endif %}
+
+---
+
+<p align="center">Gerado localmente por PerfilAdaptativo</p>

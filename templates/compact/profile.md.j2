@@ -1,0 +1,91 @@
+{# =========================================================
+   Template "Compact" — uma tela só, densa e sem enfeite.
+
+   Desenho original deste projeto (licença MIT). Referência de ideia: os
+   "one-page profile" públicos, em que tudo cabe no primeiro rolar da página.
+   Nenhum arquivo de terceiro foi copiado.
+
+   A diferença para o minimal: projetos em destaque e demais entram na MESMA
+   tabela, com estrela marcando o destaque. Quem lê vê o portfólio inteiro de
+   uma vez, sem dois títulos para a mesma lista.
+   ========================================================= #}
+# {{ nome }}
+
+{% if bio %}
+{{ bio }}
+
+{% endif %}
+{% if local %}
+📍 {{ local }}
+
+{% endif %}
+{% if badges %}
+{% for badge in badges %}
+![{{ badge.rotulo }}]({{ badge.url }})
+{% endfor %}
+
+{% endif %}
+{% if escudos %}
+{% for escudo in escudos %}
+[![{{ escudo.rotulo }}]({{ escudo.url }})]({{ escudo.href }})
+{% endfor %}
+
+{% endif %}
+> README gerado localmente em {{ gerado_em }}, {{ modo }}.
+
+{% if not destaques and not outros %}
+## Projetos
+
+Nenhum projeto cadastrado ainda. Este README cresce conforme o perfil é
+preenchido: cada projeto, stack e link novo aparece aqui na próxima geração.
+
+{% endif %}
+{% if destaques or outros %}
+## Projetos
+
+| Projeto | O que prova | Detalhes |{{ ' Link |' if tem_links else '' }}
+|---|---|---|{{ '---|' if tem_links else '' }}
+{% for projeto in destaques + outros %}
+| {% if projeto.destacado %}★ {% endif %}{{ projeto.nome }} | {{ projeto.prova }} | {{ projeto.meta }} |{{ ' ' ~ projeto.link_texto ~ ' |' if tem_links else '' }}
+{% endfor %}
+
+{% endif %}
+{% if stack_consolidada %}
+## Stack
+
+{{ stack_consolidada|join(' · ') }}
+
+{% endif %}
+{% include "parciais/estatisticas.md.j2" %}
+{% include "parciais/conquistas.md.j2" %}
+{% include "parciais/certificados.md.j2" %}
+{% if graficos %}
+## Gráficos
+
+{% for grafico in graficos %}
+![{{ grafico.titulo }}]({{ grafico.arquivo }})
+
+*{{ grafico.legenda }}*
+
+{% endfor %}
+{% endif %}
+## Links
+
+- GitHub: <https://github.com/{{ github }}>
+{% if site %}
+- Site: [www]({{ site }})
+{% endif %}
+{% for link in links %}
+- {{ link.rotulo }}: [{{ link.texto }}]({{ link.url }})
+{% endfor %}
+{% if not modo_perfil %}
+
+## Como este README é gerado
+
+O conteúdo vem de um perfil local, conferido campo por campo antes de virar
+texto. Publicação só depois de duas aprovações.
+{% endif %}
+
+---
+
+Gerado localmente por PerfilAdaptativo

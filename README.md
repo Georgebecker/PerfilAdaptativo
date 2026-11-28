@@ -49,8 +49,17 @@ que aparece no relatório é medido do dado, nunca estimado.
   biblioteca gráfica; o GitHub exibe como imagem e eles trocam de cor no tema escuro.
 - **Visualizador local** — imita a página de repositório do GitHub (marca, abas,
   estrela, fork, ícones) e troca entre **tema claro e escuro com um clique**.
-- **Três templates visuais** — `minimal`, `dark-terminal` e `animated`, com o
-  catálogo validado em `config/templates.yaml` antes de gerar.
+- **Seis templates visuais** — `minimal`, `dark-terminal`, `animated`, `cards`,
+  `compact` e `badges`, com o catálogo validado em `config/templates.yaml` antes
+  de gerar.
+- **Selos de stack e de identidade** — mais de 130 tecnologias com cor e ícone
+  públicos, além de selos clicáveis para GitHub, redes sociais, site, e-mail e
+  telefone (os dois últimos sem expor o dado em texto).
+- **Carrossel de certificados** — solte o certificado ou diploma em `img/` e ele
+  entra na próxima geração: o carrossel desliza para os lados, com setas e
+  contador, e aceita PNG, JPG, WEBP e PDF.
+- **Backup antes de sobrescrever** — `backup.py` guarda uma cópia do README em uso,
+  com o nome do usuário e a data no arquivo, antes de qualquer geração.
 - **Dupla aprovação** — duas etapas amarradas ao SHA-256 de README + perfil + gráficos;
   mudou uma vírgula, as aprovações caem.
 - **Publicação explícita** — só depois dos dois aceites e com `--confirmar`; o token
@@ -59,6 +68,7 @@ que aparece no relatório é medido do dado, nunca estimado.
 ```text
 perfil.py                     porta de entrada (subcomandos)
 generate.py                   gerador do formato de curadoria (mesma montagem)
+backup.py                     cópia do README em uso antes de sobrescrever
 perfil_adaptativo/
   seguranca.py                barreira: recusa senha, token e chave
   modelo.py                   formato do perfil, normalização e validação
@@ -67,6 +77,7 @@ perfil_adaptativo/
   analise.py                  pipeline: valida, classifica e mede
   graficos.py                 SVG de barras e banners, sem dependência
   render.py                   Markdown a partir dos dados já mastigados
+  carrossel.py                SVG animado dos certificados de img/
   gerador.py                  linha de montagem única dos dois comandos
   templates_visuais.py        catálogo, menu e validação de template
   preview.py                  servidor local + tema claro/escuro + ícones
@@ -75,10 +86,15 @@ config/templates.yaml         catálogo dos visuais
 templates/
   minimal/profile.md.j2       visual limpo (padrão)
   dark-terminal/profile.md.j2 visual terminal
+  parciais/certificados.md.j2 seção do carrossel (aparece só com imagem)
   animated/profile.md.j2      visual animado
+  cards/profile.md.j2         projetos em cartões de duas colunas
+  compact/profile.md.j2       uma tabela só, com estrela nos destaques
+  badges/profile.md.j2        vitrine de selos no topo
 examples/perfil.exemplo.yaml  perfil fictício para testar sem rede
 data/processed/               perfil e aprovações (fora do git)
 saidas/                       README, gráficos e relatório gerados (fora do git)
+backups/                      cópias datadas do README anterior (fora do git)
 ```
 
 ## Como rodar
@@ -122,7 +138,7 @@ Guia detalhado, com o que cada comando faz e o que ele nunca faz:
 
 ## Templates visuais
 
-Três visuais prontos, escolhidos por `--template`. O catálogo fica em
+Seis visuais prontos, escolhidos por `--template`. O catálogo fica em
 [`config/templates.yaml`](config/templates.yaml) e é validado **antes** da geração
 — pedir um visual inexistente dá erro com a lista dos válidos, nunca arquivo vazio.
 
@@ -131,9 +147,13 @@ Três visuais prontos, escolhidos por `--template`. O catálogo fica em
 | `minimal` | tabelas e listas, sem enfeite | quem quer só o dado |
 | `dark-terminal` | banner de terminal, badges fortes, bloco `console` | quem gosta da estética dev |
 | `animated` | cabeçalho centralizado, banner animado, cartões em citação | quem quer destaque visual |
+| `cards` | projetos em cartões de duas colunas, com selos de perfil no topo | quem quer vitrine visual |
+| `compact` | todos os projetos numa tabela só, estrela nos destaques | quem quer o perfil curto e denso |
+| `badges` | vitrine de selos da stack e de perfis, texto logo abaixo | quem quer a stack lida antes do texto |
 
 ```bash
 python perfil.py gerar --template dark-terminal
+python perfil.py gerar --template cards
 python generate.py --offline --template animated
 ```
 
@@ -141,10 +161,70 @@ Sem `--template`, um terminal interativo mostra o menu numerado; um script usa o
 padrão `minimal` e imprime o aviso no log. Todos os visuais recebem o **mesmo
 contexto**: trocar de template muda a arrumação, nunca o dado.
 
+## Selos e ícones
+
+Os selos vêm de duas fontes públicas, sem cópia de arquivo:
+
+- **shields.io** desenha o selo a partir de uma URL (`img.shields.io/badge/...`);
+- **Simple Icons** fornece a lista de nós (`logo=`) e a cor de cada marca.
+
+O catálogo cobre mais de 130 tecnologias — linguagens, bancos, nuvem, dados, IA e
+ferramentas — e cada tecnologia desconhecida ainda ganha um selo com cor estável,
+derivada do nome (a mesma tecnologia nunca muda de cor entre gerações).
+
+Os links do perfil viram **selos clicáveis**: GitHub, LinkedIn, Instagram,
+WhatsApp, site, e-mail e telefone. Os dois últimos mostram “clique para escrever”
+ou “clique para falar”, e o endereço fica só no destino do link. Marca que pediu
+remoção do Simple Icons continua com selo de nome e cor, só sem o desenho.
+
+## Certificados e diplomas
+
+A pasta `img/` é a entrada do carrossel. Cada `perfil.py gerar` lê a pasta de
+novo, então certificado ou diploma novo entra no README na geração seguinte — não
+existe passo manual de “atualizar carrossel”.
+
+```text
+img/
+  01-diploma.pdf
+  02-certificado.png
+```
+
+O carrossel é um SVG animado: desliza para os lados, com setas desenhadas e
+contador (“3 / 12”). O GitHub exibe SVG como imagem e roda a animação; clique
+dentro da imagem, não — por isso o movimento é automático.
+
+- Aceita `.png`, `.jpg`, `.jpeg`, `.webp`, `.gif`, `.bmp` e `.pdf` (página 1).
+- PDF e imagem exportada do mesmo documento contam **uma vez**; o PDF é preferido.
+- Cada imagem entra inteira, centralizada, sem esticar nem cortar.
+- A ordem é pelo nome do arquivo, e o nome vira o título acessível do slide.
+- EXIF, GPS e metadados do PDF ficam fora: o SVG leva só os pixels.
+
+**Privacidade:** `img/` está no `.gitignore`. O SVG com as imagens embutidas é
+gerado em `saidas/graficos/` (também fora do git) e só vai para o GitHub quando
+você roda `publicar` de propósito. Os nomes dos arquivos viram legenda; renomeie
+antes de publicar se não quiser expor o nome do curso ou do arquivo original.
+
+## Backup antes de sobrescrever
+
+Gerar de novo **apaga** o README anterior. O `backup.py` existe para isso não ser
+uma perda: ele copia o arquivo em uso para `backups/<usuario>/` com data e hora no
+nome, **antes** de a geração começar.
+
+```bash
+python backup.py                  # salva saidas/README.md (o caso normal)
+python backup.py --listar         # mostra as cópias do usuário
+python backup.py --arquivo meu.md # salva um arquivo específico
+```
+
+O `perfil.py gerar` e o `generate.py` chamam o backup sozinhos — ninguém precisa
+lembrar. Primeira execução não cria nada (não existe arquivo a preservar), e dois
+backups no mesmo segundo ganham sufixo `-2`, `-3` em vez de um comer o outro.
+A pasta `backups/` fica fora do git.
+
 ## Licenças de Terceiros
 
-Os três templates são desenho original deste projeto (MIT). As referências de
-estilo e o status de licença de cada uma estão em
+Os templates são desenho original deste projeto (MIT). As referências de estilo,
+o catálogo de selos e o status de licença de cada fonte estão em
 [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) — inclusive o caso em que a
 licença de origem **não** pôde ser confirmada e, por isso, nenhum material foi
 reutilizado.
@@ -176,7 +256,7 @@ nunca estimado; o gráfico é SVG gerado pelo próprio Python.*
 
 ![README gerado com o template dark-terminal, com banner de terminal e badges fortes](docs/img/06-template-dark-terminal.png)
 
-*Um dos três templates visuais (`--template dark-terminal`): banner de terminal, bloco
+*Um dos seis templates visuais (`--template dark-terminal`): banner de terminal, bloco
 `console` com `whoami` e badges fortes.*
 
 As outras quatro telas (Markdown cru, estado vazio, template `animated` e tela estreita)

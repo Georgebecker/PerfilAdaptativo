@@ -2,7 +2,7 @@
 gerador.py — a linha de montagem única: perfil entra, Markdown sai.
 
 O problema que este arquivo resolve: existem dois comandos de entrada
-(`perfil.py`, adaptativo, e `generate.py`, o antigo preso à curadoria) e três
+(`perfil.py`, adaptativo, e `generate.py`, o antigo preso à curadoria) e vários
 visuais. Se cada comando tivesse a própria sequência de "validar → desenhar →
 renderizar", uma correção feita num deles não chegaria ao outro — e os dois
 começariam a gerar READMEs diferentes para o mesmo dado.
@@ -21,7 +21,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
-from . import analise, graficos, modelo, render, templates_visuais
+from . import analise, carrossel, graficos, modelo, render, templates_visuais
 
 # Templates que usam a faixa de apresentação em SVG. O minimal não usa: é o
 # visual "sóbrio", e banner colorido contradiria a proposta dele.
@@ -73,6 +73,10 @@ def gerar(
     preparacao = analise.preparar(perfil, offline=offline)
     desenhos = graficos.gerar(preparacao, pasta)
 
+    # Certificado novo em img/ entra no carrossel na próxima geração: não existe
+    # passo manual de "atualizar carrossel". Pasta vazia não gera seção.
+    carrossel_svg = carrossel.gerar(pasta)
+
     banner = ""
     if entrada["id"] in TEMPLATES_COM_BANNER:
         banner = graficos.gerar_banner(
@@ -83,10 +87,22 @@ def gerar(
         )
 
     texto_completo = render.renderizar(
-        perfil, preparacao, desenhos, entrada["id"], modo_perfil=False, banner=banner
+        perfil,
+        preparacao,
+        desenhos,
+        entrada["id"],
+        modo_perfil=False,
+        banner=banner,
+        carrossel_svg=carrossel_svg,
     )
     texto_perfil = render.renderizar(
-        perfil, preparacao, desenhos, entrada["id"], modo_perfil=True, banner=banner
+        perfil,
+        preparacao,
+        desenhos,
+        entrada["id"],
+        modo_perfil=True,
+        banner=banner,
+        carrossel_svg=carrossel_svg,
     )
 
     return Saida(

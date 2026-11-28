@@ -250,3 +250,34 @@ programa não inventa.
 
 **Detalhe:** `estrelas` passou a ser guardado no projeto pela importação (era usado
 só para escolher destaque). Assim a estatística sobrevive ao `--offline`.
+
+## 18. Seis visuais, selos ampliados e nenhum dado pessoal no repositório
+
+**Decisão:** o repositório público não leva dado do dono. Ficam fora do git o
+perfil local (`data/processed/`), as saídas (`saidas/`), os backups (`backups/`),
+as imagens (`img/`) e o template pessoal `templates/nome-animado/` — esse último
+é só uma cópia de segurança de um visual próprio, não parte do produto. No lugar
+dele entraram três visuais de desenho original: `cards`, `compact` e `badges`.
+
+**Por que:** upload de portfólio é upload de dado público. Template pessoal no
+catálogo faria o `--template` prometer um visual que o dono não quer distribuir;
+e dado de perfil no repositório transforma qualquer fork em vazamento.
+
+**Selos:** o catálogo passou de 40 para mais de 130 tecnologias (cor e ícone
+públicos) e ganhou selos de identidade clicáveis para GitHub, redes sociais, site,
+e-mail e telefone. Marca removida do Simple Icons continua com selo de nome e cor,
+sem o desenho — o crédito da fonte está em `THIRD_PARTY_NOTICES.md`.
+
+## 19. Carrossel de certificados refeito a cada geração
+
+**Decisão:** `img/` é a entrada do carrossel e `gerar` relê a pasta sempre. O SVG
+é animado (desliza com setas e contador) e guarda as imagens embutidas, porque o
+GitHub não executa JavaScript dentro de imagem. `img/` e `saidas/` continuam fora
+do git: o carrossel só se torna público no `publicar`.
+
+**Por que:** o pedido era não ter passo manual — certificado novo entra no próximo
+`gerar`. E PDF/imagem do mesmo documento contam uma vez, com o PDF preferido, para
+o carrossel não repetir o mesmo diploma.
+
+**Limite honesto:** seta em SVG dentro de `<img>` não responde ao clique no
+GitHub. O movimento é automático; a seta indica a direção, não é botão.

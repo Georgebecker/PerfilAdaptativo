@@ -24,11 +24,11 @@ atual).
 ## O que cada comando faz
 
 | Comando | Faz | Nunca faz |
-|---|---|---|
+| --- | --- | --- |
 | `iniciar` | Entrevista guiada; **lê a conta pública do GitHub** e oferece os repositórios para confirmar; grava em `data/processed/perfil.yaml` e já gera o README | Não pergunta senha, token nem chave, e recusa resposta com essa cara; não inclui repositório sem sua confirmação |
 | `importar` | Baixa perfil e repositórios públicos do GitHub; mescla sem apagar o que você escreveu | Não apaga projeto existente nem inventa estágio |
 | `validar` | Mostra resumo, completude e laudo (erros e avisos) | Não grava nada |
-| `gerar` | Valida, mede, desenha gráficos, grava `saidas/README.md` e `saidas/relatorio.json` | Não consulta a rede com `--offline` |
+| `gerar` | Valida, mede, desenha gráficos e carrossel, grava `saidas/README.md` e `saidas/relatorio.json` | Não consulta a rede com `--offline` |
 | `preview` | Serve a página local em `http://127.0.0.1:8765` (ou grava `.html` com `--html`) | Não expõe a máquina: escuta só 127.0.0.1 |
 | `aprovar --etapa 1` | Registra o aceite dos dados | Não publica nada |
 | `aprovar --etapa 2` | Registra o aceite do texto final | Não publica nada |
@@ -63,14 +63,18 @@ Flags úteis do `iniciar`:
 O visual do README é escolhido por `--template`, com o catálogo em
 `config/templates.yaml`:
 
-| id | visual |
-|---|---|
-| `minimal` (padrão) | tabelas, listas e badges discretos |
-| `dark-terminal` | banner de terminal, badges fortes e bloco `console` |
-| `animated` | cabeçalho centralizado, banner animado e cartões em citação |
+| id | visual | quando usar |
+| --- | --- | --- |
+| `minimal` (padrão) | tabelas, listas e badges discretos | quem quer só o dado |
+| `dark-terminal` | banner de terminal, badges fortes e bloco `console` | quem gosta da estética dev |
+| `animated` | cabeçalho centralizado, banner animado e cartões em citação | quem quer destaque visual |
+| `cards` | projetos em cartões de duas colunas | quem quer vitrine visual |
+| `compact` | todos os projetos numa tabela só | quem quer o perfil curto |
+| `badges` | vitrine de selos da stack e dos perfis | quem quer a stack em destaque |
 
 ```bash
 python perfil.py gerar --template dark-terminal
+python perfil.py gerar --template cards
 python generate.py --offline --template animated
 python perfil.py iniciar          # num terminal, mostra o menu numerado
 ```
@@ -79,10 +83,68 @@ Sem `--template`: em terminal interativo aparece o menu; em script ou pipe, o
 padrão `minimal` é usado com aviso no log. Template inexistente gera erro com a
 lista dos válidos — nunca arquivo vazio.
 
-Os três recebem o mesmo contexto (nome, bio, projetos, gráficos): mudar de
-visual muda a arrumação, nunca o dado. Banner e gráficos são SVG gerados pela
-ferramenta; nenhum arquivo de terceiro é copiado. As referências de estilo e o
-status de licença de cada uma estão em `THIRD_PARTY_NOTICES.md`.
+Todos recebem o mesmo contexto (nome, bio, projetos, gráficos): mudar de visual
+muda a arrumação, nunca o dado. Banner e gráficos são SVG gerados pela ferramenta;
+nenhum arquivo de terceiro é copiado. As referências de estilo e o status de
+licença de cada uma estão em `THIRD_PARTY_NOTICES.md`.
+
+## Selos e ícones
+
+Os selos são URLs do shields.io, com os ícones e cores do Simple Icons. O catálogo
+cobre mais de 130 tecnologias e reconhece redes e contato pelo domínio do link:
+GitHub, LinkedIn, Instagram, Facebook, TikTok, YouTube, Telegram, WhatsApp, site,
+e-mail e telefone.
+
+- Tecnologia desconhecida continua com selo: ganha a cor estável derivada do nome.
+- E-mail e telefone aparecem como “clique para escrever”/“clique para falar”; o
+  endereço fica só no destino do link.
+- Marca que saiu do Simple Icons continua com o selo de nome e cor, sem o desenho.
+
+## Certificados e diplomas
+
+Solte as imagens em `img/` (a pasta é local e está no `.gitignore`) e rode
+`python perfil.py gerar`. O carrossel é refeito a cada geração:
+
+```bash
+python perfil.py gerar --offline
+```
+
+O que o gerador faz:
+
+1. lê `img/` em ordem natural (1, 2, 10) e aceita PNG, JPG, WEBP, GIF, BMP e PDF;
+2. usa a página 1 do PDF (o diploma inteiro, rasterizado a 150 dpi);
+3. conta PDF e imagem exportada do mesmo documento **uma vez**; prefere o PDF;
+4. grava `saidas/graficos/certificados-<hash>.svg` com as imagens embutidas;
+5. inclui a seção **Certificados e diplomas** no README.
+
+O hash no nome muda quando o conteúdo muda, então o proxy do GitHub não mostra a
+versão antiga. Pasta vazia remove a seção e apaga o SVG anterior — nada de imagem
+quebrada no perfil.
+
+O carrossel desliza para os lados, com setas e contador. O GitHub não executa
+JavaScript dentro da imagem, então o movimento é automático: as setas indicam a
+direção, não respondem ao clique.
+
+**Cuidado com o que publica:** o SVG carrega os pixels dos certificados. `img/` e
+`saidas/` ficam fora do git; só vão para o GitHub no `publicar --confirmar`. O
+nome do arquivo vira o título do slide — renomeie antes se não quiser expor o
+nome original.
+
+## Backup antes de sobrescrever
+
+`gerar` reescreve o README que já estava em `saidas/`. Para não perder a versão
+anterior, o backup roda sozinho no começo da geração:
+
+```bash
+python perfil.py gerar            # antes de escrever, copia o README anterior
+python backup.py                  # ou faça o backup na mão, sem gerar
+python backup.py --listar         # lista as cópias do usuário
+```
+
+A cópia vai para `backups/<usuario>/README_<usuario>_<AAAA-MM-DD_HHMMSS>.md`.
+Primeira geração não cria nada (não há arquivo a preservar), e duas cópias no
+mesmo segundo ganham sufixo `-2`, `-3` — uma nunca apaga a outra. A pasta
+`backups/` fica fora do git.
 
 ## Estatísticas e Conquistas
 
@@ -219,7 +281,7 @@ python perfil.py publicar --confirmar --repo usuario/usuario --caminho README.md
 ## Problemas comuns
 
 | Sintoma | O que fazer |
-|---|---|
+| --- | --- |
 | `perfil não encontrado` | Rode `python perfil.py iniciar` ou aponte `--perfil` |
 | `falta o usuário do GitHub` | Edite o YAML ou rode `iniciar` de novo (Enter mantém o resto) |
 | `publicação bloqueada` | Leia o motivo em `status`; normalmente faltam aprovações válidas |

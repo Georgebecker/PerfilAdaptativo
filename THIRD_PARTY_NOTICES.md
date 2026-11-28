@@ -1,6 +1,6 @@
 # Licenças de terceiros — PerfilAdaptativo
 
-Este projeto distribui **três templates de README** em `templates/`. Os três são
+Este projeto distribui **seis templates de README** em `templates/`. Todos são
 **desenhos originais**, escritos para este repositório, sob a licença MIT do
 projeto (ver `LICENSE`). Nenhum arquivo de terceiro foi copiado, colado ou
 adaptado linha a linha.
@@ -103,13 +103,60 @@ publicar a licença (MIT ou outra) e você quiser **reutilizar** material dele,
 atualize este arquivo com o texto exato e o aviso de copyright do repositório
 antes de copiar qualquer coisa.
 
+## 4. abhisheknaiidu/awesome-github-profile-readme — referência do `cards`
+
+- Repositório: <https://github.com/abhisheknaiidu/awesome-github-profile-readme>
+- Licença declarada: **CC0-1.0** (confirmada na API do GitHub em 28/11/2026)
+- Uso neste projeto: referência da **ideia** de galeria de perfis com cartões.
+  O `templates/cards/profile.md.j2` foi escrito do zero.
+- Conteúdo reutilizado: **nenhum arquivo**.
+
+## 5. rahuldkjain/github-profile-readme-generator — referência do `compact`
+
+- Repositório: <https://github.com/rahuldkjain/github-profile-readme-generator>
+- Licença declarada: **Apache-2.0** (confirmada na API do GitHub em 28/11/2026)
+- Uso neste projeto: referência da **ideia** de perfil curto em uma página.
+  O `templates/compact/profile.md.j2` foi escrito do zero.
+- Conteúdo reutilizado: **nenhum arquivo**.
+
+## 6. Ileriayo/markdown-badges — referência do `badges`
+
+- Repositório: <https://github.com/Ileriayo/markdown-badges>
+- Licença declarada: **MIT** (confirmada na API do GitHub em 28/11/2026)
+- Uso neste projeto: referência da **ideia** de vitrine de selos.
+  O `templates/badges/profile.md.j2` foi escrito do zero.
+- Conteúdo reutilizado: **nenhum arquivo**.
+
+## 7. shields.io e Simple Icons — imagens dos selos
+
+- shields.io: <https://github.com/badges/shields> — **Apache-2.0**
+- Simple Icons: <https://github.com/simple-icons/simple-icons> — **CC0-1.0**
+
+O projeto **não distribui** arquivo de nenhum dos dois. O que ele faz é montar a
+URL de um selo (`https://img.shields.io/badge/...`) e citar o nome do ícone
+(`logo=python`), como qualquer README público faz. A imagem é desenhada no
+servidor do shields.io no momento em que o README é exibido; o ícone vem do
+catálogo do Simple Icons.
+
+Marcas que pediram remoção do Simple Icons (LinkedIn, Slack, VS Code, AWS,
+Windows, entre outras) continuam no catálogo de selos **sem o desenho**: o selo
+mantém nome e cor da marca. Nenhum logo foi baixado, recolorido ou embutido.
+
 ## Resumo
 
-| Template | Referência de estilo | Licença da referência | Arquivo copiado? |
+| Template | Referência de ideia | Licença da referência | Arquivo copiado? |
 |---|---|---|---|
 | `minimal` | DMS-ranil/Profile-Templetes | MIT | Não |
 | `dark-terminal` | morgan-mordata/morgan-mordata | MIT | Não |
 | `animated` | Jenesyx/pretty-github | não declarada | Não |
+| `cards` | abhisheknaiidu/awesome-github-profile-readme | CC0-1.0 | Não |
+| `compact` | rahuldkjain/github-profile-readme-generator | Apache-2.0 | Não |
+| `badges` | Ileriayo/markdown-badges | MIT | Não |
+
+| Selos | Fonte | Licença | Arquivo copiado? |
+|---|---|---|---|
+| imagem do selo | shields.io | Apache-2.0 | Não (só a URL) |
+| nome/cor do ícone | Simple Icons | CC0-1.0 | Não (só o slug) |
 
 Dúvida sobre atribuição? Abra uma Issue — prefiro corrigir o crédito a deixar
 alguém sem reconhecimento.
