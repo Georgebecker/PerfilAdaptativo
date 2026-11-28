@@ -38,10 +38,20 @@ backups/
 # parte do produto: quem quiser o seu mantém a cópia só na própria máquina.
 /templates/nome-animado/
 
-# ---- Imagens pessoais de cursos ----
-# A pasta img/ é entrada local (certificados, diplomas). Não pertence a este
-# repositório público: o carrossel pronto vive no repositório do perfil.
+# ---- Certificados e diplomas: NUNCA vão para o git ----
+# A pasta img/ é a entrada local do carrossel (certificados, diplomas, prints
+# de curso). Nada dela pertence a este repositório público: o carrossel pronto
+# (SVG com os pixels embutidos) nasce em saidas/, que também está ignorada.
+# Quem publica é a pessoa, de propósito, com `perfil.py publicar --confirmar`.
 /img/
+/certificados/
+/diplomas/
+
+# Exportação solta na raiz do projeto também fica fora: se o arquivo veio de
+# certificado ou diploma, o lugar dele é img/ e não o histórico do git.
+/*.pdf
+/*certificado*
+/*diploma*
 
 # ---- IDE / SO ----
 .vscode/
